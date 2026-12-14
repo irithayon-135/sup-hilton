@@ -38,8 +38,9 @@ h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800}
 .fig span{display:block;font-size:13px;opacity:.75}
 .fig b{font-size:20px}
 .flags{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.greet{margin:16px 0 0;font-size:clamp(18px,4.2vw,22px);line-height:1.35}.greet b{display:block;font-size:clamp(22px,5.5vw,28px)}
 .flag{background:var(--acc);color:#1a0b04;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:500}
-@media(max-width:560px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.figs{width:100%}.flags{justify-content:center}}
+@media(max-width:560px){header{padding:14px 0 18px}h1{font-size:24px}.hero{grid-template-columns:96px minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}.hero>div:last-child{display:contents}.ring{width:96px;height:96px;grid-row:span 2}.verdict{grid-column:2;align-self:end}.verdict+div{grid-column:2;font-size:14px;align-self:start}.fig:nth-child(7){display:none}.ring::after{inset:8px}.ring b{font-size:32px}.ring b small{font-size:11px}.verdict{font-size:20px;margin:0}.figs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.fig{padding:6px 8px;border-radius:10px}.fig span{font-size:11px}.fig b{font-size:15px}.flags{grid-column:1/-1;margin-top:4px}.flag{font-size:12px;padding:2px 9px}}
 </style>
 <header>
   <div class="wrap">
@@ -47,6 +48,7 @@ h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:800}
       <div><h1>חוף הילטון · סאפ בוקר</h1><div class="sub" id="upd">טוען תחזית…</div></div>
       <button class="btn" id="refresh">רענון</button>
     </div>
+    <p class="greet" id="greet"></p>
     <div class="hero" id="hero"></div>
   </div>
 </header>
@@ -81,22 +83,23 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 .err{background:#ffe3d6;color:#5a1d05;padding:12px;border-radius:12px}
 </style>
 <main class="wrap">
-  <h2>מצלמה חיה – הים עכשיו</h2>
-  <div class="live"><iframe id="cam1" src="https://g1.ipcamlive.com/player/player.php?alias=63454584c4c3c&autoplay=1&disablezoombutton=1&skin=white&hidelink=true&disablereportbutton=true&disableautofullscreen=1&disableuserpause=0" title="מצלמת חוף חיה" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
-  <a class="camgo" href="https://www.beachcam.co.il/yamit.html" target="_blank" rel="noopener">פתח את מצלמת הילטון ב־BeachCam ↗</a>
-  <p class="note">המסך שחור? המצלמה מוגבלת לאתר שלה – הכפתור מעל תמיד עובד. <button class="rl" id="camReload">טען מחדש</button></p>
-  <style>.camgo{display:block;margin-top:10px;background:var(--acc);color:#1a0b04;text-align:center;font-weight:700;border-radius:12px;padding:12px;min-height:44px;text-decoration:none}</style>
-  <style>.live{position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.rl{background:none;border:0;color:var(--sea2);text-decoration:underline;cursor:pointer;padding:0;font-size:13px}</style>
-
-  <h2>מצלמות נוספות</h2>
-  <div class="cams">
-    <a class="cam" href="https://gosurf.co.il" target="_blank" rel="noopener"><b>GoSurf</b><span>תחזית + מצלמות</span></a>
-    <a class="cam" href="https://www.surfline.com" target="_blank" rel="noopener"><b>Surfline</b><span>תחזית + מצלמות</span></a>
-    <a class="cam" href="https://www.beachcam.co.il/yamit.html" target="_blank" rel="noopener"><b>BeachCam · הילטון</b><span>מצלמה בלבד</span></a>
-    <a class="cam" href="https://www.windy.com/webcams/1748254982" target="_blank" rel="noopener"><b>הילטון · Windy</b><span>תמונה מתעדכנת + היסטוריית 24 שעות</span></a>
-    <a class="cam" href="https://www.surf-forecast.com/breaks/Hilton/webcams/latest" target="_blank" rel="noopener"><b>הילטון · Surf-Forecast</b><span>מצלמת גלישה על הספוט</span></a>
+  <a class="camgo" href="https://www.beachcam.co.il/yamit.html" target="_blank" rel="noopener">📷 צפייה במצלמה חיה – הילטון</a>
+  <div class="links">
+    <a class="lk" href="https://gosurf.co.il/forecast/hilton" target="_blank" rel="noopener"><b>GoSurf</b><span>תחזית הילטון</span></a>
+    <a class="lk" href="https://www.surfline.com/surf-report/hilton-beach/584204204e65fad6a770913b" target="_blank" rel="noopener"><b>Surfline</b><span>דוח הילטון</span></a>
+    <a class="lk" href="https://www.windguru.cz/308" target="_blank" rel="noopener"><b>Windguru</b><span>רוח וגלים ת"א</span></a>
+    <a class="lk" href="https://www.surf-forecast.com/breaks/Hilton/forecasts/latest" target="_blank" rel="noopener"><b>surf-forecast</b><span>תחזית הילטון</span></a>
+    <a class="lk" href="https://gosurf.co.il/cameras" target="_blank" rel="noopener"><b>GoSurf</b><span>מצלמות חוף</span></a>
+    <a class="lk" href="https://www.windy.com/webcams/1748254982" target="_blank" rel="noopener"><b>Windy</b><span>מצלמה + 24 שעות</span></a>
   </div>
-  <style>.cams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.cam{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:44px}.cam b{display:block;color:var(--sea2)}.cam span{font-size:13px;color:var(--mute)}.cam:hover,.cam:focus-visible{border-color:var(--acc);outline:none}</style>
+  <style>
+  .camgo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;background:var(--acc);color:#1a0b04;font-weight:800;font-size:19px;border-radius:16px;padding:16px;min-height:56px;text-decoration:none;box-shadow:0 6px 18px rgba(255,122,69,.35)}
+  .camgo:focus-visible{outline:3px solid var(--sea2);outline-offset:2px}
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .lk{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:44px;color:var(--ink);text-decoration:none;text-align:center}
+  .lk b{display:block;color:var(--sea2);font-size:16px}.lk span{font-size:13px;color:var(--mute)}
+  .lk:focus-visible,.lk:hover{border-color:var(--acc);outline:none}
+  </style>
 
   <h2>השבוע – ציון הבוקר הטוב ביותר</h2>
   <div class="days" id="days"></div>
@@ -109,15 +112,12 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
   <h2>שעה-שעה</h2>
   <div class="panel scroll"><table class="hours" id="hours"></table></div>
 
-  <h2>הגדרות</h2>
+  <h2>חלון בוקר</h2>
   <div class="panel">
     <div class="set">
-      <label>חלון בוקר מ־ <select id="from"></select></label>
+      <label>מ־ <select id="from"></select></label>
       <label>עד <select id="to"></select></label>
     </div>
-    <p class="note">הציון (0–100) מותאם לסאפ 107 ליטר בהילטון, ובכוונה שמרני: מחושב על גובה הגל המשוער בחוף (כ־75% מהגל בים – באמצע בין GoSurf ל־Surfline), מחזור 9 שנ' ומעלה, רוח חלשה. רוח מזרחית חזקה מורידה ציון (משטיחה את הגל), סוול מערבי טהור מורד (נשבר מהר), גשם מוריד. גל בים מעל 2 מ' – אזהרה.</p>
-    <p class="note">לפני יציאה – להצליב עם <a href="https://www.surfline.com/surf-report/hilton-beach/584204204e65fad6a770913b" target="_blank" rel="noopener">Surfline</a> · <a href="https://www.windguru.cz/308" target="_blank" rel="noopener">Windguru</a> · <a href="https://www.surf-forecast.com/breaks/Hilton/forecasts/latest" target="_blank" rel="noopener">surf-forecast</a></p>
-    <p class="note">נתונים: Open-Meteo (מודלי גלים ומזג אוויר). זו תחזית מודל – תמיד לבדוק את הים בעין לפני כניסה.</p>
   </div>
 </main>
 
@@ -166,8 +166,12 @@ function score(h){
   // גשם מוריד
   if(h.code>=61&&h.code<95)s-=12; else if(h.rain>=50)s-=8; else if(h.rain>=30)s-=4;
   s=sH===0?0:Math.min(100,Math.max(0,Math.round(s*PESS)+5));
+  // גלים גדולים (מעל 1.8 מ' בים) + סוול מערבי: ‎-9, ועם רוח מעל 20 קמ"ש עוד ‎-9
+  const bigWest=H>1.8&&SD!=null&&SD>=255&&SD<300;
+  if(bigWest&&s>0){s-=9;if(W>20)s-=9;s=Math.max(0,s)}
   const flags=[];
   if(SD>=255&&SD<300)flags.push('סוול מערבי – נשבר מהר');
+  if(H>1.8&&SD>=255&&SD<300)flags.push('גל גדול + סוול מערבי – סגירות');
   if(a<45&&W>15)flags.push('מזרחית חזקה – מורידה גל');
   if(W>20)flags.push('רוח מעל 20 קמ"ש');
   if(h.rain>=50||(h.code>=61&&h.code<95))flags.push('גשם');
@@ -210,9 +214,31 @@ function pickDefault(){
 const dname=(d,i)=>{const x=new Date(d+'T12:00');return i===0?'היום':i===1?'מחר':'יום '+HE_DAYS[x.getDay()]};
 const fmt=d=>{const x=new Date(d+'T12:00');return x.getDate()+'.'+(x.getMonth()+1)};
 
+
+function pick(arr,d){const n=+d.replace(/-/g,'');return arr[n%arr.length]}
+function greet(b,d){
+  const hr=new Date().getHours();
+  const hi=hr>=4&&hr<12?'בוקר טוב':hr<17?'צהריים טובים':'ערב טוב';
+  let L;
+  if(!b){L=['הנתונים בדרך – בינתיים קפה ☕']}
+  else{
+    const wet=b.rain>=50||(b.code>=61&&b.code<95), flat=b.surf<.35;
+    if(b.code>=95)L=['ברקים בתחזית – היום נשארים על החוף ⚡','סערה בדרך – נגלוש מחר, היום קפה'];
+    else if(flat&&wet)L=['ים פלטה וגשם – יום לקפה חם ולמתיחות ☕','גשום ושטוח – נטען אנרגיות למחר'];
+    else if(flat&&b.ws>20)L=['ים שטוח ורוח ערה – יום לשחייה קצרה או ריצה על החוף','אין גלים, יש רוח – יום לאימון יבש 💪'];
+    else if(flat)L=['ים פלטה – יום מושלם לחתירה ארוכה! מי בא? 🛶','מראה במים – יוצאים לחתור עד יפו?','פלטה מושלמת – יום לשחייה, חתירה ומשחקים במים 🌞'];
+    else if(b.s>=80&&b.ws<=20)L=['יום אפי! מעירים את כולם – נפגשים במים 🔥','זה היום! גלים נקיים ורוח קלה – מי מצטרף? 🤙'];
+    else if(b.s>=68&&b.ws<=20)L=['יום מושלם לגלישה – מי מצטרף? 🏄','גלים טובים מחכים לנו – קמים ויוצאים!','יש גלים, יש אנרגיה – רואים אתכם בליין 🌊'];
+    else if(b.s>=55)L=['בוקר סבבה – גל כיפי, בואו נתפוס כמה 🙌','יש משהו לגלוש – שווה לקום!'];
+    else if(b.s>=40)L=['גבולי – למי שבא לו לשחק, הים קצת מבולגן','יש משהו במים, אבל בלי ציפיות 😉'];
+    else L=['הים חזק ומבולגן – היום מסתכלים מהחוף עם קפה ☕','יום מנוחה – הים לא בשבילנו היום'];
+  }
+  $('greet').innerHTML=`<b>${hi} לכל חברי מועדון ה־5 🌅</b>${esc(pick(L,d))}`;
+}
 function render(){
   const d=data.dates[sel],b=best(d);
-  $('upd').textContent=`עודכן ${data.at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · חלון בוקר ${cfg.from}:00–${cfg.to}:00`;
+  greet(b,d);
+  $('upd').innerHTML=`עודכן ${data.at.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})} · חלון בוקר <span dir="ltr">${cfg.from}:00–${cfg.to}:00</span>`;
   if(!b){$('hero').innerHTML='<div class="err">אין נתוני גלים לחלון הזה.</div>'}
   else{
     const sr=data.sun.sunrise[sel]?.slice(11,16)||'';
@@ -220,7 +246,7 @@ function render(){
     <div><p class="verdict">${esc(dname(d,sel))}: ${b.ws>20&&b.s>=40?"גבולי – רוח מעל 20":word(b.s)}</p>
     <div>השעה הכי טובה בבוקר: <b>${String(b.hr).padStart(2,'0')}:00</b>${sr?` · זריחה ${esc(sr)}`:''}</div>
     <div class="figs">
-      <div class="fig"><span>גל בחוף (הערכה)</span><b>${(b.surf*.75).toFixed(1)}–${(b.surf*1.25).toFixed(1)} מ'</b></div>
+      <div class="fig"><span>גל בחוף (הערכה)</span><b><span dir="ltr">${(b.surf*.75).toFixed(1)}–${(b.surf*1.25).toFixed(1)}</span> מ'</b></div>
       <div class="fig"><span>גל בים</span><b>${b.wh.toFixed(1)} מ'</b></div>
       <div class="fig"><span>מחזור</span><b>${b.wp!=null?b.wp.toFixed(0)+' שנ\'':'–'}</b></div>
       <div class="fig"><span>כיוון סוול</span><b>${comp(b.sd??b.wdir)} ${arrow(b.sd??b.wdir,'#fff')}</b></div>
@@ -241,7 +267,7 @@ function render(){
   $('hours').innerHTML=`<thead><tr><th>שעה</th><th>ציון</th><th>גל בחוף (בים)</th><th>מחזור</th><th>סוול</th><th>רוח</th><th>משבים</th><th>אוויר</th><th>מזג</th></tr></thead><tbody>`+
     hs.map(h=>`<tr class="${h.hr>=cfg.from&&h.hr<=cfg.to?'am':''}"><td><b>${String(h.hr).padStart(2,'0')}:00</b></td>
     <td>${h.s==null?'–':`<span class="sc" style="background:${col(h)}">${h.s}</span> <span class="st">${(h.ws>20?'':stars(h.s))}</span>`}</td>
-    <td>${h.wh!=null?(h.surf*.75).toFixed(1)+'–'+(h.surf*1.25).toFixed(1)+' <small style="opacity:.6">('+h.wh.toFixed(1)+')</small>':'–'}</td><td>${h.wp!=null?h.wp.toFixed(0)+' שנ\'':'–'}</td>
+    <td>${h.wh!=null?'<span dir="ltr">'+(h.surf*.75).toFixed(1)+'–'+(h.surf*1.25).toFixed(1)+'</span> <small style="opacity:.6">('+h.wh.toFixed(1)+')</small>':'–'}</td><td>${h.wp!=null?h.wp.toFixed(0)+' שנ\'':'–'}</td>
     <td>${arrow(h.sd??h.wdir,'#11557c')} ${comp(h.sd??h.wdir)}</td>
     <td>${arrow(h.wd,'#ff7a45')} ${Math.round(h.ws)} ${comp(h.wd)}</td><td>${Math.round(h.wg)}</td>
     <td>${Math.round(h.temp)}°</td><td>${wx(h.code)}${h.rain>30?' '+h.rain+'%':''}</td></tr>`).join('')+'</tbody>';
@@ -271,7 +297,6 @@ $('from').value=cfg.from;$('to').value=cfg.to;
 const save=()=>{cfg.from=+$('from').value;cfg.to=Math.max(cfg.from,+$('to').value);$('to').value=cfg.to;try{localStorage.setItem('sup-cfg',JSON.stringify(cfg))}catch(e){}if(data){data.hours.forEach(h=>Object.assign(h,score(h)));render()}};
 $('from').onchange=save;$('to').onchange=save;
 $('refresh').onclick=load;
-$('camReload').onclick=()=>{const f=$('cam1');f.src=f.src};
 $('days').onclick=e=>{const b=e.target.closest('.day');if(b){sel=+b.dataset.i;render()}};
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 load();
