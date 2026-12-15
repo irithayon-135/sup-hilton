@@ -111,10 +111,9 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
   .wk text{font-family:Rubik,system-ui,sans-serif}
   </style>
 
-  <h2 id="dayTitle">סשן שעה־שעה 🏄 <small style="font-size:13px;font-weight:400;color:var(--mute)">החליקו ⇠ לעוד ימים</small></h2>
-  <div class="tl" id="tl" tabindex="0" aria-label="ציר זמן גלים ורוח, גלילה אופקית"></div>
-  <div class="tlkey"><span><i style="background:#1e88e5"></i>Glassy – שחייה · צלילה · חתירה</span><span><i style="background:#22b455"></i>W רוח נקייה / אופשור</span><span><i style="background:#e8c21a"></i>רוח צד</span><span><i style="background:#f08a24"></i>רוח ים / חזקה</span><span><i style="background:rgba(255,122,69,.25)"></i>חלון בוקר</span></div>
-  <details class="panel" style="margin-top:14px"><summary>טבלה מלאה שעה־שעה</summary><div class="scroll"><table class="hours" id="hours"></table></div></details>
+  <h2 id="dayTitle">שעה אחרי שעה</h2>
+  <div class="panel scroll hp"><table class="hours" id="hours"></table></div>
+  <div class="tlkey"><span><i style="background:#1e88e5"></i>Glassy – שחייה · צלילה · חתירה</span><span>W רוח בצבע הדירוג</span><span><i style="background:#f08a24"></i>רוח 15+</span><span><i style="background:#d93a3a"></i>רוח 20+</span><span><i style="background:rgba(255,122,69,.25)"></i>חלון בוקר</span></div>
   <style>
   .tl{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
   .tday{display:flex;flex-direction:column;flex:none;scroll-snap-align:start;border-inline-start:2px solid var(--line)}
@@ -134,6 +133,16 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
   .wd b{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.35);text-align:center;line-height:1}
   .sw{font-size:11px;color:var(--mute);text-align:center;line-height:1.15}
   .sw svg{width:14px;height:14px;display:block;margin:0 auto 1px}
+  .hp{padding:6px 0}
+  .hours td{padding:6px 5px;vertical-align:middle}
+  .hours .rc{font-size:11.5px;font-weight:800;color:#fff;border-radius:7px;padding:2px 7px;white-space:nowrap;display:inline-block}
+  .mb{display:inline-block;width:44px;height:9px;border-radius:5px;background:rgba(17,85,124,.12);vertical-align:middle;margin-inline-end:6px;overflow:hidden}.mb i{display:block;height:100%;border-radius:5px}
+  .wb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;position:relative;vertical-align:middle}.wb svg{position:absolute;inset:0;width:100%;height:100%}.wb b{position:relative;line-height:1;text-align:center}.wb small{display:block;font-size:7px}
+  .hours tr.fl td:first-child{color:#e08a00}
+  .hours tr.nt td:not(:first-child){opacity:.5}.hours tr.nt td:first-child{color:var(--mute)}
+  .hours td:first-child,.hours th:first-child{position:sticky;inset-inline-start:0;background:var(--card);z-index:1;box-shadow:-6px 0 6px -6px rgba(0,0,0,.25)}
+  .hours tr.am td:first-child{background:light-dark(#fff4ee,#2a1a12)}
+  .hours th{white-space:nowrap}
   .tlkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
   .tlkey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
   summary{cursor:pointer;font-weight:600;min-height:32px}
@@ -160,13 +169,14 @@ const HE_DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const COMP=['צ','צ-מז','מז','ד-מז','ד','ד-מע','מע','צ-מע'];
 const comp=d=>d==null?'–':COMP[Math.round(d/45)%8];
 const diff=(a,b)=>{const x=Math.abs(a-b)%360;return x>180?360-x:x};
+const wxi=(c,night)=>c==null?'':c===0?(night?'🌙':'☀️'):c<=2?(night?'☁️':'⛅'):c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
 const wx=c=>c==null?'':c===0?'בהיר':c<=3?'מעונן חלקית':c<=48?'ערפל':c<=67?'גשם':c<=77?'שלג':c<=82?'ממטרים':'סופת רעמים';
 const ORANGE='#f08a24';
 const colS=s=>s>=80?'#0f8a3c':s>=68?'#22b455':s>=65?'#9cc43a':s>=55?'#e8c21a':s>=40?ORANGE:'#d93a3a';
 // רוח מעל 20 קמ"ש – כתום לכל היותר
 const BLUE='#1e88e5';
 const col=h=>{if(h.calm)return BLUE;const c=colS(h.s);return (h.ws>20&&h.s>=40)?ORANGE:c};
-const lbl=h=>h.calm?'Glassy':(h.ws>20&&h.s>=40)?'Windy':h.s>=80?'Epic':h.s>=68?'Good':h.s>=55?'Nice':h.s>=40?'Cool':'Choppy';
+const lbl=h=>h.calm?'Glassy':(h.wp!=null&&h.wp<6)?'Choppy':(h.ws>20&&h.s>=40)?'Windy':h.s>=80?'Epic':h.s>=68?'Good':h.s>=55?'Nice':h.s>=40?'Cool':'Choppy';
 const chip=h=>h.calm?'Glassy':lbl(h)+' '+h.s;
 const stars=s=>s>=80?'★★★':s>=68?'★':'';
 const word=s=>s>=80?'Epic! Go go go 🔥':s>=68?'Good swell 🤙':s>=55?'Nice & fun 🌊':s>=40?'Cool session 😎':'Choppy – train & stretch 💪';
@@ -180,27 +190,40 @@ function score(h){
   if(H==null||W==null)return{s:null,flags:[]};
   // גובה שבירה בחוף – מכויל מול Surfline (סוול 1.5 מ' ≈ גל 0.6–1.1 מ' בהילטון)
   const B=H*SURF_K; h.surf=B;
-  const sH=B<.3?0:B<.5?2:B<.7?4:B<.9?6:B<1.3?8:B<1.7?9:B<2.2?6:2;
-  const sT=T==null?5:T<5?2:T<6?4:T<7?6:T<9?8:T<=11?10:9;
+  const sH=B<.3?0:B<.5?3:B<.7?6:B<=1.8?10:B<=2.3?6:3; // גל טוב בחוף: 70–180 ס"מ
+  const sT=T==null?5:T<6?2:T<6.5?5:T<7?7:T<8?8:T<9?9:10; // מתחת ל־6.5 נמוך, 8 טוב, 9+ מעולה
   // רוח: חלשה = הכי טוב. מזרחית בישראל "מורידה" את הגל – לא מקבלת ציון מלא
   let sW;const a=diff(WD,OFF);
   if(W<6)sW=10;
   else if(a<45)sW=W<=15?7:W<=25?4:2;
-  else if(a<100)sW=W<12?6:W<20?4:2;
+  else if(a<100)sW=W<15?8:W<=20?6:3; // רוח צד בישראל לרוב בסדר
   else sW=W<12?5:W<18?2:0;
   // סוול: מערבי טהור נשבר מהר מדי (סגירות) – מקבל פחות. דרום־מערב/מערב־דרום־מערב הכי טוב
   const sD=SD==null?5:(SD>=220&&SD<255)?10:(SD>=255&&SD<275)?5:(SD>=275&&SD<300)?6:(SD>=300&&SD<=330)?5:3;
   let s=(sH*.35+sT*.2+sW*.3+sD*.15)*10;
   // רוח מעל 20 קמ"ש מורידה (מעל 30 – הרבה)
-  if(W>30)s-=20; else if(W>20)s-=10;
+  if(W>30)s-=20; else if(W>20)s-=10; else if(W>=15)s-=4; // 15+ פחות טוב
   // גשם מוריד
   if(h.code>=61&&h.code<95)s-=12; else if(h.rain>=50)s-=8; else if(h.rain>=30)s-=4;
-  s=sH===0?0:Math.min(100,Math.max(0,Math.round(s*PESS)+5));
+  s=sH===0?0:Math.min(100,Math.max(0,Math.round(s*PESS)+10));
   // גלים גדולים (מעל 1.8 מ' בים) + סוול מערבי: ‎-9, ועם רוח מעל 20 קמ"ש עוד ‎-9
+  // יש גל + רוח חלשה (מתחת ל־10 קמ"ש): +7, גם כשהמחזור נמוך
+  if(s>0&&W<10&&B>=.7)s=Math.min(100,s+7);
+  // כיול לפי ניסיון: גל 70–90 ס"מ בחוף + רוח חלשה + מחזור 6.5+ = 72
+  if(s>0&&B>=.7&&B<=.9&&W<10&&T!=null&&T>=6.5)s=72;
+  // מחזור קצר: מתחת ל־6.2 עד 55, מתחת ל־6 לא גליש
+  if(s>0&&T!=null&&T<6)s=Math.min(s,30); else if(s>0&&T!=null&&T<6.2)s=Math.min(s,55); else if(s>0&&T!=null&&T<6.5)s=Math.min(s,62);
+  // מחזור 8+ עם גל ורוח סבירה = לפחות Good (68), חוץ מגל מעל 2 מ' עם רוח חזקה
+  if(s>0&&T!=null&&T>=8&&B>=.5&&W<=20&&!(h.code>=61)&&!(H>2&&W>20))s=Math.max(s,68);
+  // גל טוב מתחיל מ־70 ס"מ בחוף – מתחת לזה לכל היותר Nice
+  if(s>0&&B<.7)s=Math.min(s,67);
+  // מחזור מתחת ל־9 – תקרה 85 (אפי מלא רק עם 9 שניות ומעלה)
+  if(s>85&&T!=null&&T<9)s=85;
   const bigWest=H>1.8&&SD!=null&&SD>=255&&SD<300;
-  if(bigWest&&s>0){s-=9;if(W>20)s-=9;s=Math.max(0,s)}
+  if(bigWest&&s>0){s=Math.max(0,s-9)} // הרוח החזקה כבר מורידה בכלל הכללי
   const flags=[];
   if(SD>=255&&SD<300)flags.push('סוול מערבי – נשבר מהר');
+  if(T!=null&&T<6&&B>=.35)flags.push('מחזור קצר – לא גליש');
   if(H>1.8&&SD>=255&&SD<300)flags.push('גל גדול + סוול מערבי – סגירות');
   if(a<45&&W>15)flags.push('מזרחית חזקה – מורידה גל');
   if(W>20)flags.push('רוח מעל 20 קמ"ש');
@@ -289,7 +312,7 @@ function render(){
   else{
     const sr=data.sun.sunrise[sel]?.slice(11,16)||'';
     $('hero').innerHTML=`<div class="ring" style="--p:${b.calm?100:b.s};--c:${col(b)}"><b><span style="font-size:.6em" dir="ltr">${lbl(b)}</span><small>${b.calm?'שחייה · צלילה':(b.ws>20?'':stars(b.s))?'<span class="st">'+stars(b.s)+'</span>':''}<span style="display:block;font-size:13px;opacity:.85" dir="ltr">${b.calm?'':b.s+'/100'}</span></small></b></div>
-    <div><p class="verdict">${esc(dname(d,sel))}: <span dir="ltr">${b.calm?"Glassy – swim · dive · paddle 🤿":b.ws>20&&b.s>=40?"Windy – for the brave 💨":word(b.s)}</span></p>
+    <div><p class="verdict">${esc(dname(d,sel))}: <span dir="ltr">${b.calm?"Glassy – swim · dive · paddle 🤿":(b.wp!=null&&b.wp<6)?"Choppy – לא גליש, יום לחתירה ואימון 🛶":b.ws>20&&b.s>=40?"Windy – for the brave 💨":word(b.s)}</span></p>
     <div>השעה הכי טובה בבוקר: <b>${String(b.hr).padStart(2,'0')}:00</b>${sr?` · זריחה ${esc(sr)}`:''}</div>
     <div class="figs">
       <div class="fig"><span>גל בחוף (הערכה)</span><b><span dir="ltr">${(b.surf*.75).toFixed(1)}–${(b.surf*1.25).toFixed(1)}</span> מ'</b></div>
@@ -297,29 +320,43 @@ function render(){
       <div class="fig"><span>מחזור</span><b>${b.wp!=null?b.wp.toFixed(0)+' שנ\'':'–'}</b></div>
       <div class="fig"><span>כיוון סוול</span><b>${comp(b.sd??b.wdir)} ${arrow(b.sd??b.wdir,'#fff')}</b></div>
       <div class="fig"><span>רוח</span><b>${Math.round(b.ws)} קמ"ש ${comp(b.wd)} ${arrow(b.wd,'#fff')}</b></div>
-      <div class="fig"><span>מים / אוויר</span><b>${b.sst!=null?Math.round(b.sst)+'°':'–'} / ${Math.round(b.temp)}°</b></div>
-      <div class="fig"><span>מזג אוויר</span><b style="font-size:16px">${wx(b.code)}</b></div>
+      <div class="fig"><span>מים / אוויר · מזג</span><b>${b.sst!=null?Math.round(b.sst)+'°':'–'} / ${Math.round(b.temp)}° ${wxi(b.code)}</b></div>
+      <div class="fig"><span>מזג אוויר</span><b style="font-size:16px">${wxi(b.code)} ${wx(b.code)}</b></div>
     </div>
     <div class="flags">${b.flags.map(f=>`<span class="flag"${f.startsWith('פלטה')?' style="background:#1e88e5;color:#fff"':''}>${esc(f)}</span>`).join('')}</div></div>`;
   }
   week();
   
-  const hs=data.hours.filter(h=>h.date===d&&h.hr>=5&&h.hr<=20);
-  $('hours').innerHTML=`<thead><tr><th>שעה</th><th>ציון</th><th>גל בחוף (בים)</th><th>מחזור</th><th>סוול</th><th>רוח</th><th>משבים</th><th>אוויר</th><th>מזג</th></tr></thead><tbody>`+
-    hs.map(h=>`<tr class="${h.hr>=cfg.from&&h.hr<=cfg.to?'am':''}"><td><b>${String(h.hr).padStart(2,'0')}:00</b></td>
-    <td>${h.s==null?'–':`<span class="sc" style="background:${col(h)}">${h.s}</span> <span class="st">${(h.ws>20?'':stars(h.s))}</span>`}</td>
-    <td>${h.wh!=null?'<span dir="ltr">'+(h.surf*.75).toFixed(1)+'–'+(h.surf*1.25).toFixed(1)+'</span> <small style="opacity:.6">('+h.wh.toFixed(1)+')</small>':'–'}</td><td>${h.wp!=null?h.wp.toFixed(0)+' שנ\'':'–'}</td>
-    <td>${arrow(h.sd??h.wdir,'#11557c')} ${comp(h.sd??h.wdir)}</td>
-    <td>${arrow(h.wd,'#ff7a45')} ${Math.round(h.ws)} ${comp(h.wd)}</td><td>${Math.round(h.wg)}</td>
-    <td>${Math.round(h.temp)}°</td><td>${wx(h.code)}${h.rain>30?' '+h.rain+'%':''}</td></tr>`).join('')+'</tbody>';
-  timeline();
+  const hs=data.hours.filter(h=>h.date===d);
+  const stt=sunTimes(d,LAT,LON),llh=parseInt(stt.last);
+  const flh=parseInt(stt.first), mxs=Math.max(1.4,...hs.map(h=>h.surf||0));
+  $('dayTitle').textContent=`${dname(d,sel)} ${fmt(d)} – שעה אחרי שעה`;
+  $('hours').innerHTML=`<thead><tr><th>שעה</th><th>דירוג</th><th>גל בחוף</th><th>סוול</th><th>רוח</th><th>משבים</th><th>מזג</th><th>גל בים</th><th>מחזור גל</th><th>כיוון גל</th><th>גובה סוול</th><th>מחזור סוול</th><th>כיוון סוול</th><th>כיוון רוח</th><th>גאות</th><th>מים</th><th>גשם</th><th>תיאור</th></tr></thead><tbody>`+
+    hs.map(h=>{const ok=h.s!=null&&h.surf!=null,c=ok?col(h):'#ccc';return `<tr class="${h.hr>=cfg.from&&h.hr<=cfg.to?'am':''}${h.hr===flh?' fl':''}${h.hr<flh||h.hr>llh?' nt':''}"><td><b>${String(h.hr).padStart(2,'0')}</b>${h.hr===flh?' 🌅':''}</td>
+    <td>${ok?`<span class="rc" dir="ltr" style="background:${c}">${chip(h)}</span>${(h.ws>20||h.calm)?'':' <span class="st">'+stars(h.s)+'</span>'}`:'–'}</td>
+    <td>${ok?`<span class="mb"><i style="width:${Math.max(6,Math.min(100,h.surf/mxs*100))}%;background:${c}"></i></span><span dir="ltr">${(h.surf*.75).toFixed(1)}-${(h.surf*1.25).toFixed(1)}</span>`:'–'}</td>
+    <td>${arrow(h.sd??h.wdir,'#11557c')} <span dir="ltr">S ${h.wp!=null?(+h.wp.toFixed(1))+'s':'–'}</span></td>
+    <td><span class="wb" style="background:${windCol(h)}" title="${comp(h.wd)}"><svg viewBox="0 0 30 30" style="transform:rotate(${h.wd}deg)"><path d="M15 28 L11 21 H19 Z" fill="rgba(0,0,0,.35)"/></svg><b><small>W</small>${Math.round(h.ws)}</b></span></td>
+    <td>${Math.round(h.wg)}</td>
+    <td style="white-space:nowrap"><span style="font-size:17px">${wxi(h.code,h.hr<flh||h.hr>llh)}</span> ${Math.round(h.temp)}°</td>
+    <td>${h.wh!=null?h.wh.toFixed(2)+' מ\'':'–'}</td>
+    <td>${h.wp!=null?h.wp.toFixed(1)+'s':'–'}</td>
+    <td>${h.wdir!=null?arrow(h.wdir,'#11557c')+' '+comp(h.wdir):'–'}</td>
+    <td>${h.sh!=null?h.sh.toFixed(2)+' מ\'':'–'}</td>
+    <td>${h.sp!=null?h.sp.toFixed(1)+'s':'–'}</td>
+    <td>${h.sd!=null?arrow(h.sd,'#11557c')+' '+comp(h.sd):'–'}</td>
+    <td>${arrow(h.wd,'#ff7a45')} ${comp(h.wd)}</td>
+    <td>${h.tide!=null?(h.tide<0?'<span style="color:#11557c">▼</span>':'<span style="color:#2a9fdc">▲</span>')+' '+Math.abs(Math.round(h.tide*100))+' ס"מ':'–'}</td>
+    <td>${h.sst!=null?h.sst.toFixed(1)+'°':'–'}</td>
+    <td>${h.rain>=10?'💧'+Math.round(h.rain)+'%':'–'}</td>
+    <td>${wx(h.code)}</td></tr>`}).join('')+'</tbody>';
 }
 
 
 function smooth(pts){if(pts.length<2)return'';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=`C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
 function week(){
   const el=$('days');if(!el||!data)return;
-  const N=data.dates.length,W=112,TW=N*W,H=270,TOP=118,BASE=H-8;
+  const N=data.dates.length,W=112,TW=N*W,H=290,TOP=140,BASE=H-8;
   const pts=data.hours.filter(h=>h.surf!=null&&h.hr%3===0);
   const mx=Math.max(1.4,...pts.map(h=>h.surf));
   const di=d=>data.dates.indexOf(d);
@@ -343,6 +380,7 @@ function week(){
       if(st)g+=`<text x="${cx}" y="94" text-anchor="middle" font-size="12" fill="#f5b301">${st}</text>`;
       g+=`<g transform="translate(${cx-10},${st?106:96}) rotate(${b.wd})"><path d="M0,9 L-6,-7 L0,-3 L6,-7 Z" fill="${windCol(b)}"/></g>`;
       g+=`<text x="${cx+2}" y="${st?111:101}" text-anchor="start" font-size="12" font-weight="600" fill="currentColor" opacity=".75" direction="ltr">W ${Math.round(b.ws)}</text>`;
+      {const sy=st?128:118;g+=`<g transform="translate(${cx-10},${sy-4}) rotate(${(b.sd??b.wdir)||0})"><path d="M0,7 L-5,-5 L0,-2 L5,-5 Z" fill="#11557c"/></g><text x="${cx+2}" y="${sy}" text-anchor="start" font-size="12" font-weight="600" fill="currentColor" opacity=".75" direction="ltr">S ${b.wp!=null?(+b.wp.toFixed(1))+'s':''}</text>`}
       const px=X(b),py=Y(b.surf),cm=Math.round(b.surf*100/10)*10;
       g+=`<text x="${px}" y="${py-14}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${cm} ס״מ</text>`;
       g+=`<circle cx="${px}" cy="${py}" r="6" fill="#fff" stroke="#2a9fdc" stroke-width="3"/>`;
@@ -351,7 +389,7 @@ function week(){
   });
   el.innerHTML=`<svg width="${TW}" height="${H}" viewBox="0 0 ${TW} ${H}" role="img" aria-label="עקומת גובה גל 7 ימים">${g}</svg>`;
 }
-function windCol(h){const a=diff(h.wd,OFF);if(h.ws>20)return '#f08a24';if(h.ws<8||a<45)return '#22b455';if(a<100)return '#e8c21a';return h.ws>=12?'#f08a24':'#e8c21a'}
+function windCol(h){const w=Math.round(h.ws);if(w>=20)return '#d93a3a';if(w>=15)return ORANGE;return h.s!=null?col(h):'#22b455'} // רוח בצבע הדירוג; 15+ כתום, 20+ אדום
 function timeline(){
   const el=$('tl');if(!el||!data)return;
   const HRS=[3,6,9,12,15,18,21];
@@ -365,7 +403,7 @@ function timeline(){
       <div class="bw"><i style="height:${pct}%;background:${c}"></i></div>
       <span class="sc2" dir="ltr" style="background:${c}">${ok?chip(h):'–'}</span>
       <div class="wd" style="background:${windCol(h)}" title="רוח ${Math.round(h.ws)} קמ&quot;ש ${comp(h.wd)}"><svg viewBox="0 0 36 36" style="transform:rotate(${h.wd}deg)"><path d="M18 33 L13 25 H23 Z" fill="rgba(0,0,0,.35)"/></svg><b><small style="display:block;font-size:8px;line-height:1;opacity:.9">W</small>${Math.round(h.ws)}</b></div>
-      <div class="sw">${arrow(h.sd??h.wdir,'#11557c')}${h.wp!=null?Math.round(h.wp)+'s':''}</div></div>`}).join('')+`</div></section>`}).join('');
+      <div class="sw">${arrow(h.sd??h.wdir,'#11557c')}${h.wp!=null?(+h.wp.toFixed(1))+'s':''}</div></div>`}).join('')+`</div></section>`}).join('');
   const t=$('td'+sel);if(t){const er=el.getBoundingClientRect(),tr=t.getBoundingClientRect();el.scrollBy({left:tr.right-er.right,behavior:'auto'})}
 }
 
