@@ -46,6 +46,7 @@ h1#ghi{font-size:clamp(20px,5vw,26px);line-height:1.25;margin:0}
 .wr{font-size:1.25em!important}
 .fig{background:rgba(255,255,255,.07)!important}.fig span{font-size:11px!important}.fig b{font-size:15px!important}.fig.wave b{font-size:22px!important}
 @media(max-width:560px){.fig{padding:5px 8px!important}.fig b{font-size:13px!important}.fig span{font-size:10px!important}.fig.wave b{font-size:20px!important}}
+.fig.tide b{font-size:11px!important;line-height:1.35;white-space:nowrap;display:block}
 </style>
 <header>
   <div class="wrap">
@@ -364,7 +365,7 @@ function render(){
       <div class="fig"><span>רוח</span><b>${Math.round(b.ws)} קמ"ש ${comp(b.wd)} ${arrow(b.wd,'#fff')}</b></div>
       <div class="fig"><span>מים / אוויר · מזג</span><b>${b.sst!=null?Math.round(b.sst)+'°':'–'} / ${Math.round(b.temp)}° ${wxi(b.code)}</b></div>
       <div class="fig"><span>מזג אוויר</span><b style="font-size:16px">${wxi(b.code)} ${wx(b.code)}</b></div>
-      <div class="fig"><span>שפל · גאות</span><b style="font-size:15px">${(()=>{const lo=lowTides(d),hi=highTides(d);return (lo.length?'▼ '+lo.join(' · '):'')+(lo.length&&hi.length?'<br>':'')+(hi.length?'▲ '+hi.join(' · '):'')||'–'})()}</b></div>
+      <div class="fig tide"><span>שפל · גאות</span><b>${(()=>{const lo=lowTides(d),hi=highTides(d);return (lo.length?'▼ '+lo.join(' · '):'')+(lo.length&&hi.length?'<br>':'')+(hi.length?'▲ '+hi.join(' · '):'')||'–'})()}</b></div>
     </div>
     <div class="flags">${b.flags.map(f=>`<span class="flag"${(f.startsWith('פלטה')||f.startsWith('It'))?' style="background:#1e88e5;color:#fff"':f.startsWith('בלי רוח')||f.startsWith('רוח מזרחית קלה')?' style="background:#22b455;color:#fff"':''}>${esc(f)}</span>`).join('')}</div></div>`;
   }
@@ -400,7 +401,7 @@ function week(){
   {const t=document.getElementById('wkTitle');if(t)t.textContent=`${data.dates.length} ימים – גובה גל`;}
   const el=$('days');if(!el||!data)return;
   const N=data.dates.length,W=112,TW=N*W,H=290,TOP=140,BASE=H-8;
-  const pts=data.hours.filter(h=>h.surf!=null&&h.hr%3===0);
+  const DS=new Set(data.dates),pts=data.hours.filter(h=>h.surf!=null&&h.hr%3===0&&DS.has(h.date));
   const mx=Math.max(1.4,...pts.map(h=>h.surf));
   const di=d=>data.dates.indexOf(d);
   const X=h=>TW-(di(h.date)*W+(h.hr+.5)/24*W);
