@@ -181,7 +181,7 @@ const BLUE='#1e88e5';
 const col=h=>{if(h.calm||h.paddle)return BLUE;const L=lbl0(h);if(L==='Too big'||L==='Windy'||L==='Brave')return '#d93a3a';if(L==='Soft'||L==='Choppy')return h.s<40?'#d93a3a':ORANGE;const c=colS(h.s);return (h.ws>20&&h.s>=40)?ORANGE:c};
 const BODY=[[.2,'זרת'],[.45,'קרסול'],[.75,'ברך'],[1,'מותן'],[1.25,'חזה'],[1.5,'כתף'],[1.8,'ראש'],[2.7,'מעל הראש'],[99,'ראש כפול']];
 const body=B=>B==null?'–':BODY.find(x=>B<x[0])[1];
-const lbl0=h=>h.calm?'Glassy':h.paddle?'Paddle':(h.surf>2.3)?'Too big':h.choppy?'Choppy':(h.softP||(h.wp!=null&&h.wp<6)||h.s<45)?'Soft':(h.surf>1.8)?(h.ws>20?'Brave':'Big'):(h.ws>22&&h.s>=42)?'Windy':h.s>=80?'Epic':h.s>=68?'Good':h.s>=55?'Nice':h.s>=42?'Lucky':'Soft';
+const lbl0=h=>h.calm?'Glassy':h.paddle?'Paddle':(h.surf>2.3)?'Too big':h.firing?'Firing':h.choppy?'Choppy':(h.softP||(h.wp!=null&&h.wp<6)||h.s<45)?'Soft':(h.surf>1.8)?(h.ws>20?'Brave':'Big'):(h.ws>22&&h.s>=42)?'Windy':h.s>=80?'Epic':h.s>=68?'Good':h.s>=55?'Nice':h.s>=42?'Lucky':'Soft';
 const lbl=h=>h.play?'Playful':h.mini?'Baby wave':lbl0(h); // לכותרת בלבד
 const chip=h=>lbl0(h); // בגרפים: בלי Playful/Mini ובלי מספר
 const stars=s=>s>=90?'★★★':s>=80?'★★':s>=68?'★':'';
@@ -209,7 +209,7 @@ function score(h){
   const sD=SD==null?5:(SD>=220&&SD<255)?10:(SD>=255&&SD<275)?5:(SD>=275&&SD<300)?6:(SD>=300&&SD<=330)?5:3;
   let s=(sH*.35+sT*.2+sW*.3+sD*.15)*10;
   // רוח מעל 20 קמ"ש מורידה (מעל 30 – הרבה)
-  if(W>30)s-=20; else if(W>20)s-=10; else if(W>=15)s-=4; // 15+ פחות טוב
+  if(W>30)s-=20; else if(W>25)s-=15; else if(W>20)s-=10; else if(W>=15)s-=4; // 15+ פחות טוב
   // גשם מוריד
   const rc=h.code; // גשם: מטחים ‎-10, קבוע ‎-7, קל לפרקים ‎-5
   if(rc>=81&&rc<=82)s-=10; else if(rc>=61&&rc<=67)s-=7; else if((rc>=51&&rc<=57)||rc===80)s-=5; else if(h.rain>=50)s-=8; else if(h.rain>=30)s-=4;
@@ -218,7 +218,7 @@ function score(h){
   // יש גל + רוח חלשה (מתחת ל־10 קמ"ש): +7, גם כשהמחזור נמוך
   if(s>0&&W<10&&B>=.7)s=Math.min(100,s+7);
   // כיול לפי ניסיון: גל 70–90 ס"מ בחוף + רוח חלשה + מחזור 6.5+ = 72
-  if(s>0&&B>=.7&&B<=.9&&W<10&&T!=null&&T>=6.5)s=T>=7.5?Math.max(s,72):72; // Good; עם מחזור 7.5+ יכול לעלות ל־Epic
+  if(s>0&&B>=.7&&B<=1.8&&W<10&&T!=null&&T>=6.5)s=T>=7.5?Math.max(s,72):72; // Good; עם מחזור 7.5+ יכול לעלות ל־Epic
   // מחזור קצר: מתחת ל־6.2 עד 55, מתחת ל־6 לא גליש
   if(s>0&&T!=null&&T<5.9)s=Math.min(s,30); else if(s>0&&T!=null&&T<6.2)s=Math.min(s,55); else if(s>0&&T!=null&&T<6.5)s=Math.min(s,62);
   // מחזור 8+ עם גל ורוח סבירה = לפחות Good (68), חוץ מגל מעל 2 מ' עם רוח חזקה
@@ -234,13 +234,17 @@ function score(h){
   if(s>0&&B>=.6&&B<=.85&&W<10&&T!=null&&T>=7)s=Math.max(s,70);
   if(B>=.5&&W<10&&T!=null&&T<6&&!(h.code>=61))s=Math.min(Math.max(s,40),45);
   // כללי מחזור+גל (גל בחוף): מחזור מתחת ל־6 וגל מ־60 = Choppy; 6–6.6 וגל 60–75 = Soft; 6.7–7.2 וגל מ־75 = Nice
-  const shortP=T!=null&&T<6&&B>=.6, softP=T!=null&&T>=6&&T<=6.6&&B>=.6&&B<.75, niceP=T!=null&&T>6.6&&T<7.5&&B>=.75 || (T!=null&&T>=6&&T<=6.6&&B>=.75);
+  const shortP=T!=null&&T<6&&B>=.6, softP=T!=null&&T>=6&&T<=6.6&&B>=.6&&B<.75, niceP=T!=null&&T>=6&&T<7.5&&B>=.6&&!(T<=6.6&&B<.75); // כל גל עם מחזור 6–7.5 – לכל היותר Nice (אלא אם Good)
   // גל 70–90 ס"מ בלי רוח עם מחזור 6.5+ = Good (72) – גובר על Soft/Nice
-  const goodP=B>=.7&&B<=.9&&W<10&&T!=null&&T>=6.5&&!(h.code>=51)&&!(h.rain>=50);
+  const goodP=B>=.7&&B<=1.8&&W<10&&T!=null&&T>=6.5&&!(h.code>=51)&&!(h.rain>=50);
   if(shortP)s=Math.min(s,45);
   if(softP&&!goodP)s=Math.min(s,54);
   if(niceP&&!goodP){s=Math.min(s,67);if(W<15&&!(h.rain>=50)&&!(h.code>=51))s=Math.max(s,55)}
   if(goodP)s=T>=7.5?Math.max(s,72):72;
+  if(W>20)s=Math.min(s,64); // רוח מעל 20 – לכל היותר Nice
+  // Firing – מעל Epic: רוח מתחת ל־10, גל בחוף ממטר, מחזור מעל 9, בלי גשם
+  const firing=W<10&&B>=1&&B<=2.3&&T!=null&&T>9&&!(h.code>=51)&&!(h.rain>=50);
+  if(firing)s=Math.max(s,90);
   const bigWest=H>1.8&&SD!=null&&SD>=255&&SD<300;
   if(bigWest&&s>0){s=Math.max(0,s-9)} // הרוח החזקה כבר מורידה בכלל הכללי
   const flags=[];
@@ -270,7 +274,7 @@ function score(h){
   // Choppy: ים לא טוב – רוח/משבים מקלקלים את הגל
   const choppy=!calm&&!paddle&&(shortP||(sF<55&&(W>=20||h.wg>=25||(a>=100&&W>=14))));
   if(choppy)flags.push('Choppy – ים מבולגן');
-  return{s:sF,flags,calm,play,mini,paddle,choppy,shortP,softP:softP&&!goodP};
+  return{s:sF,flags,calm,play,mini,paddle,choppy,shortP,softP:softP&&!goodP,firing:firing&&sF>=90};
 }
 
 async function load(){
@@ -348,7 +352,7 @@ function render(){
   else{
     const sr=data.sun.sunrise[sel]?.slice(11,16)||'';
     $('hero').innerHTML=`<div class="ring" style="--p:${b.calm||b.paddle?100:b.s};--c:${col(b)}"><b><span style="font-size:.6em" dir="ltr">${lbl(b)}</span><small>${b.calm?'חתירה · שחייה':b.paddle?'חתירה 🛶':(b.ws>20?'':stars(b.s))?'<span class="st">'+stars(b.s)+'</span>':''}<span style="display:block;font-size:10px;opacity:.5" dir="ltr">${b.calm||b.paddle?'':b.s}</span></small></b></div>
-    <div><p class="verdict">${esc(dname(d,sel))}: <span dir="ltr">${b.calm?"Glassy – It's time to paddle & swim 🛶":b.paddle?"It's time to paddle 🛶":b.choppy?(b.shortP&&b.ws<20?"Choppy – מחזור קצר, ים מבולגן 🌊":"Choppy – ים מבולגן, הרוח מקלקלת את הגל 💨"):b.play?"Playful – זה הזמן לחפש את הגל ולשחק – Find your luck 🏄":b.mini?"Mini – Baby Wave – גלילונים 🌊":({"Too big":"Too big – גל גדול מדי, לא לסאפ ⚠️","Soft":"Soft – גל חלש, יום לאימון ומתיחות 💪","Big":"Big – גל גדול, למנוסים 🌊","Brave":"Brave – גל גדול ורוח, רק לאמיצים 💨","Windy":"Windy – for the brave 💨"})[lbl0(b)]||word(b.s)}</span></p>
+    <div><p class="verdict">${esc(dname(d,sel))}: <span dir="ltr">${b.calm?"Glassy – It's time to paddle & swim 🛶":b.paddle?"It's time to paddle 🛶":b.firing?"Firing 🔥 – יום מושלם, כולם למים!":b.choppy?(b.shortP&&b.ws<20?"Choppy – מחזור קצר, ים מבולגן 🌊":"Choppy – ים מבולגן, הרוח מקלקלת את הגל 💨"):b.play?"Playful – זה הזמן לחפש את הגל ולשחק – Find your luck 🏄":b.mini?"Mini – Baby Wave – גלילונים 🌊":({"Too big":"Too big – גל גדול מדי, לא לסאפ ⚠️","Soft":"Soft – גל חלש, יום לאימון ומתיחות 💪","Big":"Big – גל גדול, למנוסים 🌊","Brave":"Brave – גל גדול ורוח, רק לאמיצים 💨","Windy":"Windy – for the brave 💨"})[lbl0(b)]||word(b.s)}</span></p>
     <div>השעה הכי טובה בבוקר: <b>${String(b.hr).padStart(2,'0')}:00</b>${sr?` · זריחה ${esc(sr)}`:''}</div>
     <div class="figs">
       <div class="fig wave"><span>🌊 גובה גל בחוף</span><b><i class="bdot" style="background:${col(b)}"></i>${body(b.surf)} <small>כ־${Math.round(b.surf*100)} ס"מ</small></b></div>
